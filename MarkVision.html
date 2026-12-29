@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MarkVision</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1fa;color:#29213b;font:16px system-ui,sans-serif}header{background:#5937a5;color:white;padding:18px 6%;font-size:24px;font-weight:750}main{max-width:1050px;margin:auto;padding:24px}h1,h2,p{margin:0 0 12px}h2{font-size:21px}.panel,.stat{background:white;border-radius:16px;padding:20px;box-shadow:0 3px 12px #38206012;margin-bottom:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat b{display:block;font-size:28px;color:#5937a5}form{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label{display:grid;gap:5px;flex:1;min-width:100px}input{width:100%;padding:10px;border:1px solid #bdb3d1;border-radius:8px;font:inherit}button{background:#6741b8;color:white;border:0;border-radius:8px;padding:11px 15px;font:inherit;cursor:pointer}button.secondary{background:#eee8fa;color:#5937a5}button:focus-visible,input:focus-visible{outline:3px solid #d68c27}.bar{height:15px;background:#eee8fa;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#8964d5;border-radius:20px}.line{margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.good{background:#e0f4e9}.warn{background:#fff0dc}.insights{display:grid;grid-template-columns:1fr 1fr;gap:12px}.item{border-bottom:1px solid #eee;padding:10px 0}small{color:#655b75}#error{color:#a12727} @media(max-width:550px){main{padding:12px}.stats,.insights{grid-template-columns:1fr}.stat{margin:0}.stats{margin-bottom:16px}}
+</style><header>◈ MarkVision</header><main><h1>Student performance</h1><p>Enter marks and explore your results.</p>
+<section class="panel"><h2>Subject entry</h2><form id="form"><label>Subject<input id="subject" required maxlength="50" placeholder="e.g. Maths"></label><label>Obtained<input id="score" type="number" min="0" step="any" required></label><label>Maximum<input id="max" type="number" min="0.01" step="any" value="100" required></label><button id="save">Add subject</button></form><p id="error" role="alert"></p><div class="row"><small>Sample data is loaded for demonstration.</small><button class="secondary" id="reset">Clear all</button></div><div id="list"></div></section>
+<div class="stats"><div class="stat">Overall percentage<b id="avg">—</b></div><div class="stat">Total marks<b id="total">—</b></div><div class="stat">Subjects<b id="count">0</b></div></div>
+<section class="panel"><h2>Subject performance</h2><small>Percentage of maximum marks</small><div id="chart"></div></section>
+<div class="insights"><section class="panel good"><h2>Strongest subject</h2><p id="best"></p></section><section class="panel warn"><h2>Needs improvement</h2><p id="worst"></p></section></div><section class="panel"><h2>Study suggestion</h2><p id="tip"></p></section></main>
+<script>
+const $=id=>document.getElementById(id);
+let data=[['Mathematics',90,100],['Physics',75,100],['Chemistry',60,100],['English',85,100],['Computer Science',95,100]], edit=-1;
+const pct=a=>100*a[1]/a[2], fmt=n=>Number(n.toFixed(1)).toString();
+function render(){
+let sum=data.reduce((s,a)=>s+a[1],0), max=data.reduce((s,a)=>s+a[2],0);
+$('avg').textContent=max?fmt(100*sum/max)+'%':'—';$('total').textContent=fmt(sum)+'/'+fmt(max);$('count').textContent=data.length;
+$('list').replaceChildren();$('chart').replaceChildren();
+data.forEach((a,i)=>{
+let row=document.createElement('div');row.className='row item';let name=document.createElement('span');name.textContent=a[0]+' · '+a[1]+'/'+a[2];row.append(name);
+for(const [label,fn] of [['Edit',()=>{edit=i;$('subject').value=a[0];$('score').value=a[1];$('max').value=a[2];$('save').textContent='Update subject';$('subject').focus()}],['Delete',()=>{data.splice(i,1);cancel();render()}]]){let b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=fn;row.append(b)}$('list').append(row);
+let line=document.createElement('div');line.className='line';let r=document.createElement('div');r.className='row';let n=document.createElement('span');n.textContent=a[0];let v=document.createElement('span');v.textContent=fmt(pct(a))+'%';r.append(n,v);let bar=document.createElement('div');bar.className='bar';let fill=document.createElement('i');fill.style.width=pct(a)+'%';bar.append(fill);line.append(r,bar);$('chart').append(line);
+});
+let sorted=[...data].sort((a,b)=>pct(b)-pct(a));
+const describe=a=>a?a[0]+' · '+fmt(pct(a))+'%':'No subjects yet';
+$('best').textContent=describe(sorted[0]);$('worst').textContent=describe(sorted.at(-1));
+$('tip').textContent=sorted.length?'Review '+sorted.at(-1)[0]+' first and practise the topics you find difficult.':'Add subjects to see a suggestion.';
+}
+function cancel(){edit=-1;$('form').reset();$('save').textContent='Add subject';$('error').textContent=''}
+$('form').onsubmit=e=>{e.preventDefault();let n=$('subject').value.trim(),s=Number($('score').value),m=Number($('max').value);if(!n||s<0||m<=0||s>m){$('error').textContent='Enter a subject and valid marks (obtained cannot exceed maximum).';return}let a=[n,s,m];if(edit<0)data.push(a);else data[edit]=a;cancel();render()};
+$('reset').onclick=()=>{data=[];cancel();render()};render();
+</script></html>
